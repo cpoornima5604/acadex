@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Acadex — Student Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --ink: #0e0c09;
+  --paper: #faf7f2;
+  --cream: #f2ede4;
+  --warm: #e8dece;
+  --gold: #c9a84c;
+  --gold-light: #e2c06e;
+  --rust: #c0522a;
+  --sage: #4a7c6f;
+  --text: #1a1612;
+  --muted: #7a6f62;
+  --border: rgba(201,168,76,0.18);
+  --surface: rgba(255,253,248,0.06);
+  --glow: rgba(201,168,76,0.25);
+}
+[data-theme="dark"] {
+  --paper: #0e0c09;
+  --cream: #161310;
+  --warm: #1e1a14;
+  --text: #f5f0e8;
+  --muted: #9a8f7f;
+  --border: rgba(201,168,76,0.14);
+  --surface: rgba(201,168,76,0.04);
+  --ink: #f5f0e8;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:4px;opacity:.5;}
+
+body {
+  font-family:'Outfit',sans-serif;
+  background:var(--paper);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  transition:background .4s,color .4s;
+}
+
+/* ── Grain Overlay ── */
+body::after {
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999;opacity:.6;
+}
+
+/* ── Decorative BG Orbs ── */
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,rgba(201,168,76,.07),transparent 70%);top:-10%;left:-10%;}
+.orb2{width:400px;height:400px;background:radial-gradient(circle,rgba(192,82,42,.05),transparent 70%);bottom:10%;right:-5%;}
+.orb3{width:300px;height:300px;background:radial-gradient(circle,rgba(74,124,111,.05),transparent 70%);top:40%;left:40%;}
+
+/* ── HEADER ── */
+header {
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  transition:background .4s;
+}
+[data-theme="dark"] header{background:rgba(14,12,9,.85);}
+[data-theme="light"] header{background:rgba(250,247,242,.85);}
+
+nav {
+  max-width:1280px;margin:0 auto;padding:0 2.5rem;
+  height:72px;display:flex;align-items:center;justify-content:space-between;
+}
+.logo {
+  display:flex;align-items:center;gap:10px;text-decoration:none;
+}
+.logo-mark {
+  width:38px;height:38px;border:2px solid var(--gold);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-weight:900;font-size:1.1rem;
+  color:var(--gold);position:relative;overflow:hidden;
+  transition:all .3s;
+}
+.logo-mark::before{
+  content:'';position:absolute;inset:0;
+  background:var(--gold);opacity:0;transition:opacity .3s;
+}
+.logo:hover .logo-mark{color:var(--paper);}
+.logo:hover .logo-mark::before{opacity:1;}
+.logo:hover .logo-mark span{position:relative;z-index:1;}
+.logo-text {
+  font-family:'Playfair Display',serif;
+  font-weight:700;font-size:1.4rem;letter-spacing:-.02em;
+  color:var(--text);
+}
+.logo-text em{color:var(--gold);font-style:normal;}
+
+.nav-links{display:flex;align-items:center;gap:.25rem;list-style:none;}
+.nav-links a {
+  font-size:.875rem;font-weight:500;color:var(--muted);
+  text-decoration:none;padding:.5rem 1.1rem;border-radius:8px;
+  transition:all .2s;letter-spacing:.01em;
+}
+.nav-links a:hover{color:var(--text);background:var(--surface);}
+.nav-links a.act{color:var(--gold);}
+
+.nav-right{display:flex;align-items:center;gap:.75rem;}
+.icon-btn {
+  width:40px;height:40px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface);cursor:pointer;display:flex;align-items:center;
+  justify-content:center;font-size:.95rem;transition:all .25s;color:var(--text);
+}
+.icon-btn:hover{border-color:var(--gold);box-shadow:0 0 16px var(--glow);}
+
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;
+  padding:9px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface);}
+.hamburger span{display:block;width:18px;height:1.5px;background:var(--text);
+  border-radius:2px;transition:all .3s;}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(4.5px,4.5px);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(4.5px,-4.5px);}
+
+.mob-menu{
+  display:none;position:fixed;top:72px;left:0;right:0;z-index:999;
+  border-bottom:1px solid var(--border);padding:1rem 2.5rem;
+  flex-direction:column;gap:.25rem;
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+}
+[data-theme="dark"] .mob-menu{background:rgba(14,12,9,.95);}
+[data-theme="light"] .mob-menu{background:rgba(250,247,242,.95);}
+.mob-menu.open{display:flex;}
+.mob-menu a{color:var(--muted);text-decoration:none;font-size:1rem;
+  font-weight:500;padding:.8rem 1rem;border-radius:10px;transition:all .2s;}
+.mob-menu a:hover{color:var(--text);background:var(--surface);}
+
+/* ── MAIN ── */
+main{
+  max-width:1280px;margin:0 auto;
+  padding:104px 2.5rem 3rem;position:relative;z-index:1;
+}
+
+/* ── HERO ── */
+.hero{
+  padding:5rem 0 4rem;
+  display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;
+  animation:fadeUp .9s ease both;
+}
+.hero-left{}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.72rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:1.5rem;
+}
+.hero-eyebrow::before{content:'';display:block;width:28px;height:1px;background:var(--gold);}
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.8rem,5vw,4.2rem);
+  font-weight:900;line-height:1.08;
+  letter-spacing:-.03em;margin-bottom:1.5rem;
+}
+.hero h1 .accent{color:var(--gold);font-style:italic;}
+.hero-desc{
+  color:var(--muted);font-size:1rem;line-height:1.75;
+  max-width:420px;margin-bottom:2.5rem;font-weight:300;
+}
+.hero-actions{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;}
+.btn-primary{
+  background:var(--gold);color:var(--ink);
+  border:none;padding:.9rem 2rem;border-radius:12px;
+  font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:700;
+  cursor:pointer;transition:all .25s;letter-spacing:.02em;
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+  box-shadow:0 4px 24px rgba(201,168,76,.35);
+}
+.btn-primary:hover{background:var(--gold-light);transform:translateY(-2px);
+  box-shadow:0 8px 32px rgba(201,168,76,.5);}
+.btn-ghost{
+  color:var(--muted);font-size:.875rem;font-weight:500;
+  text-decoration:none;padding:.9rem 1.5rem;border-radius:12px;
+  border:1px solid var(--border);transition:all .25s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-ghost:hover{color:var(--text);border-color:var(--gold);background:var(--surface);}
+
+.hero-right{
+  position:relative;display:flex;align-items:center;justify-content:center;
+}
+.hero-stat-card{
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:20px;padding:2rem;width:100%;max-width:340px;
+  position:relative;overflow:hidden;
+}
+[data-theme="dark"] .hero-stat-card{background:var(--warm);}
+.hero-stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--gold),var(--rust),var(--sage));
+}
+.stat-row{display:flex;gap:1.5rem;margin-bottom:1.5rem;}
+.stat-item{flex:1;text-align:center;}
+.stat-num{
+  font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;
+  color:var(--gold);line-height:1;
+}
+.stat-label{font-size:.72rem;color:var(--muted);font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin-top:.25rem;}
+.stat-divider{width:1px;background:var(--border);}
+.mini-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);
+  padding:5px 12px;border-radius:50px;font-size:.75rem;color:var(--gold);font-weight:600;
+}
+.hero-decorative{
+  position:absolute;top:-30px;right:-30px;width:160px;height:160px;
+  border:1px solid var(--border);border-radius:50%;opacity:.3;
+}
+.hero-decorative::after{
+  content:'';position:absolute;inset:20px;border-radius:50%;border:1px solid var(--border);
+}
+
+/* ── SECTION LABEL ── */
+.sec-eyebrow{
+  display:flex;align-items:center;gap:1rem;margin-bottom:2.5rem;
+}
+.sec-tag{
+  font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold);
+}
+.sec-rule{flex:1;height:1px;background:var(--border);}
+.sec-h2{
+  font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:700;
+  letter-spacing:-.03em;margin-bottom:2rem;
+}
+
+/* ── CARDS ── */
+section.features{margin-bottom:6rem;animation:fadeUp .9s .1s ease both;}
+.cards-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+
+.feat-card{
+  border:1px solid var(--border);border-radius:20px;overflow:hidden;
+  background:var(--cream);transition:all .35s;cursor:default;
+  position:relative;
+}
+[data-theme="dark"] .feat-card{background:var(--warm);}
+.feat-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(201,168,76,.06),transparent 50%);
+  opacity:0;transition:opacity .35s;border-radius:20px;
+}
+.feat-card:hover{transform:translateY(-8px);box-shadow:0 24px 60px rgba(0,0,0,.2);border-color:rgba(201,168,76,.35);}
+.feat-card:hover::after{opacity:1;}
+
+.card-visual{
+  height:170px;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.card-visual .big-icon{font-size:3.8rem;position:relative;z-index:1;}
+.card-visual .bg-shape{
+  position:absolute;width:120px;height:120px;border-radius:50%;
+  transition:transform .4s;
+}
+.feat-card:hover .bg-shape{transform:scale(1.2);}
+
+.feat-card:nth-child(1) .card-visual{background:linear-gradient(135deg,#c9a84c0a,#c9a84c22);}
+.feat-card:nth-child(1) .bg-shape{background:radial-gradient(circle,rgba(201,168,76,.18),transparent);}
+.feat-card:nth-child(2) .card-visual{background:linear-gradient(135deg,#c0522a0a,#c0522a22);}
+.feat-card:nth-child(2) .bg-shape{background:radial-gradient(circle,rgba(192,82,42,.18),transparent);}
+.feat-card:nth-child(3) .card-visual{background:linear-gradient(135deg,#4a7c6f0a,#4a7c6f22);}
+.feat-card:nth-child(3) .bg-shape{background:radial-gradient(circle,rgba(74,124,111,.18),transparent);}
+
+.card-content{padding:1.5rem 1.75rem 1.75rem;}
+.card-kicker{
+  font-size:.68rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;
+  margin-bottom:.5rem;
+}
+.feat-card:nth-child(1) .card-kicker{color:var(--gold);}
+.feat-card:nth-child(2) .card-kicker{color:var(--rust);}
+.feat-card:nth-child(3) .card-kicker{color:var(--sage);}
+.card-content h3{
+  font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;
+  margin-bottom:.6rem;letter-spacing:-.02em;
+}
+.card-content p{color:var(--muted);font-size:.875rem;line-height:1.65;margin-bottom:1.25rem;font-weight:300;}
+.card-link{
+  font-size:.82rem;font-weight:600;text-decoration:none;
+  display:inline-flex;align-items:center;gap:6px;transition:gap .2s;
+}
+.feat-card:nth-child(1) .card-link{color:var(--gold);}
+.feat-card:nth-child(2) .card-link{color:var(--rust);}
+.feat-card:nth-child(3) .card-link{color:var(--sage);}
+.card-link:hover{gap:10px;}
+
+/* ── FORM ── */
+section.register{margin-bottom:5rem;animation:fadeUp .9s .15s ease both;}
+
+.form-shell{
+  border:1px solid var(--border);border-radius:24px;
+  overflow:hidden;background:var(--cream);
+}
+[data-theme="dark"] .form-shell{background:var(--warm);}
+
+.form-header{
+  padding:2rem 2.5rem;border-bottom:1px solid var(--border);
+  background:linear-gradient(135deg,var(--surface),transparent);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.form-title-wrap h3{
+  font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;
+  letter-spacing:-.02em;
+}
+.form-title-wrap p{color:var(--muted);font-size:.85rem;margin-top:.25rem;font-weight:300;}
+.req-badge{
+  background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);
+  color:var(--gold);font-size:.7rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;padding:6px 14px;border-radius:50px;
+  white-space:nowrap;
+}
+
+.form-body{padding:2.5rem;}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem 2rem;margin-bottom:2rem;}
+
+.fgroup{display:flex;flex-direction:column;gap:.5rem;}
+.fgroup label{
+  font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);
+}
+.fgroup input,.fgroup select{
+  background:var(--paper);border:1px solid var(--border);border-radius:12px;
+  padding:.85rem 1.1rem;color:var(--text);font-family:'Outfit',sans-serif;
+  font-size:.95rem;font-weight:400;outline:none;transition:all .25s;
+  appearance:none;-webkit-appearance:none;
+}
+[data-theme="dark"] .fgroup input,[data-theme="dark"] .fgroup select{background:rgba(255,255,255,.04);}
+.fgroup input:focus,.fgroup select:focus{
+  border-color:var(--gold);box-shadow:0 0 0 3px var(--glow);
+}
+.fgroup input.err{border-color:var(--rust);}
+.fgroup select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%239a8f7f' d='M5 7L1 3h8z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 1.1rem center;
+  padding-right:2.5rem;cursor:pointer;
+}
+.fgroup select option{background:var(--paper);color:var(--text);}
+.err-hint{color:var(--rust);font-size:.72rem;font-weight:500;display:none;}
+.err-hint.show{display:block;}
+
+.form-footer{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;}
+
+/* ── TABLE SECTION ── */
+section.records{animation:fadeUp .9s .2s ease both;}
+
+.table-bar{
+  display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;
+}
+.search-box{
+  flex:1;min-width:220px;position:relative;
+}
+.search-box input{
+  width:100%;background:var(--cream);border:1px solid var(--border);
+  border-radius:12px;padding:.75rem 1rem .75rem 2.8rem;color:var(--text);
+  font-family:'Outfit',sans-serif;font-size:.9rem;outline:none;transition:all .25s;
+}
+[data-theme="dark"] .search-box input{background:var(--warm);}
+.search-box input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--glow);}
+.search-ico{position:absolute;left:1rem;top:50%;transform:translateY(-50%);
+  font-size:.9rem;color:var(--muted);}
+.num-pill{
+  padding:.6rem 1.2rem;border-radius:10px;font-size:.78rem;font-weight:700;
+  background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);color:var(--gold);
+  white-space:nowrap;letter-spacing:.04em;
+}
+
+.tbl-shell{
+  border:1px solid var(--border);border-radius:20px;overflow:hidden;
+  background:var(--cream);overflow-x:auto;
+}
+[data-theme="dark"] .tbl-shell{background:var(--warm);}
+
+table{width:100%;border-collapse:collapse;min-width:720px;}
+thead tr{border-bottom:1px solid var(--border);}
+thead th{
+  padding:1.1rem 1.4rem;text-align:left;font-size:.68rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap;
+}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s;
+  animation:rowSlide .35s ease both;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:rgba(201,168,76,.04);}
+td{padding:1.1rem 1.4rem;font-size:.9rem;vertical-align:middle;}
+.td-sno{
+  font-family:'Playfair Display',serif;font-weight:700;font-size:1rem;
+  color:var(--gold);opacity:.7;
+}
+.td-name{font-weight:600;}
+.td-email{color:var(--muted);font-size:.83rem;font-weight:300;}
+.course-chip{
+  display:inline-flex;align-items:center;
+  padding:4px 12px;border-radius:50px;font-size:.72rem;font-weight:700;
+  letter-spacing:.04em;background:rgba(74,124,111,.12);color:var(--sage);
+  border:1px solid rgba(74,124,111,.2);
+}
+.td-age{font-weight:600;color:var(--muted);}
+.act-wrap{display:flex;gap:.5rem;align-items:center;}
+
+.tbtn{
+  padding:.42rem .9rem;border-radius:8px;font-family:'Outfit',sans-serif;
+  font-size:.75rem;font-weight:700;cursor:pointer;transition:all .2s;
+  display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;
+  letter-spacing:.02em;
+}
+.tbtn-edit{
+  background:rgba(201,168,76,.1);color:var(--gold);border-color:rgba(201,168,76,.2);
+}
+.tbtn-edit:hover{background:rgba(201,168,76,.2);transform:scale(1.06);}
+.tbtn-del{
+  background:rgba(192,82,42,.1);color:var(--rust);border-color:rgba(192,82,42,.2);
+}
+.tbtn-del:hover{background:rgba(192,82,42,.2);transform:scale(1.06);}
+
+.empty{
+  text-align:center;padding:5rem 2rem;display:none;
+}
+.empty.show{display:block;}
+.empty-ico{font-size:3rem;margin-bottom:1rem;opacity:.5;}
+.empty h4{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;
+  margin-bottom:.5rem;}
+.empty p{color:var(--muted);font-size:.875rem;font-weight:300;}
+
+/* ── FOOTER ── */
+footer{
+  border-top:1px solid var(--border);margin-top:5rem;position:relative;z-index:1;
+  background:var(--cream);
+}
+[data-theme="dark"] footer{background:var(--warm);}
+
+.foot-inner{
+  max-width:1280px;margin:0 auto;padding:3rem 2.5rem;
+  display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:3rem;
+}
+.foot-brand .logo-text{font-size:1.2rem;}
+.foot-brand p{color:var(--muted);font-size:.85rem;line-height:1.7;margin-top:.75rem;
+  max-width:280px;font-weight:300;}
+.foot-copy{margin-top:1.5rem;font-size:.75rem;color:var(--muted);}
+.foot-col h5{font-size:.7rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:1rem;}
+.foot-links{display:flex;flex-direction:column;gap:.5rem;}
+.foot-links a{color:var(--muted);text-decoration:none;font-size:.875rem;
+  font-weight:300;transition:color .2s;}
+.foot-links a:hover{color:var(--gold);}
+.socials{display:flex;gap:.6rem;margin-top:.5rem;}
+.soc-btn{
+  width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;color:var(--muted);
+  text-decoration:none;font-size:.85rem;font-weight:700;
+  transition:all .25s;background:var(--surface);
+}
+.soc-btn:hover{border-color:var(--gold);color:var(--gold);
+  box-shadow:0 0 14px var(--glow);transform:translateY(-2px);}
+
+/* ── TOAST ── */
+#toasts{
+  position:fixed;bottom:2rem;right:2rem;
+  display:flex;flex-direction:column;gap:.75rem;z-index:9998;
+}
+.toast{
+  background:var(--cream);border:1px solid var(--border);border-radius:14px;
+  padding:.9rem 1.4rem;font-size:.85rem;font-weight:500;
+  display:flex;align-items:center;gap:10px;
+  backdrop-filter:blur(20px);box-shadow:0 8px 32px rgba(0,0,0,.2);
+  animation:toastIn .35s ease both;max-width:310px;
+}
+[data-theme="dark"] .toast{background:var(--warm);}
+.toast.ok{border-left:3px solid var(--sage);}
+.toast.er{border-left:3px solid var(--rust);}
+.toast.inf{border-left:3px solid var(--gold);}
+
+/* ── MODAL ── */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  z-index:5000;display:none;align-items:center;justify-content:center;padding:1rem;
+}
+.overlay.open{display:flex;}
+.modal{
+  background:var(--paper);border:1px solid var(--border);border-radius:24px;
+  width:100%;max-width:520px;overflow:hidden;animation:fadeUp .3s ease both;
+}
+[data-theme="dark"] .modal{background:var(--cream);}
+.modal-top{
+  padding:1.75rem 2rem;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(135deg,rgba(201,168,76,.06),transparent);
+}
+.modal-top h3{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;}
+.modal-x{background:none;border:none;cursor:pointer;
+  color:var(--muted);font-size:1.3rem;line-height:1;transition:color .2s;}
+.modal-x:hover{color:var(--text);}
+.modal-body{padding:2rem;}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem 1.75rem;margin-bottom:1.5rem;}
+.modal-footer{display:flex;gap:.75rem;}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:none;}}
+@keyframes rowSlide{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:none;}}
+@keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(.92);}to{opacity:1;transform:none;}}
+@keyframes toastOut{to{opacity:0;transform:translateY(16px) scale(.92);}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;gap:2.5rem;}
+  .hero-right{display:none;}
+  .cards-row{grid-template-columns:1fr;}
+  .foot-inner{grid-template-columns:1fr 1fr;gap:2rem;}
+}
+@media(max-width:768px){
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  main{padding:92px 1.5rem 2rem;}
+  nav{padding:0 1.5rem;}
+  .form-body{padding:1.5rem;}
+  .form-header{padding:1.5rem;}
+  .form-grid{grid-template-columns:1fr;}
+  .foot-inner{grid-template-columns:1fr;}
+  .modal-grid{grid-template-columns:1fr;}
+}
+@media(max-width:480px){
+  .hero-actions{flex-direction:column;align-items:flex-start;}
+  .table-bar{flex-direction:column;align-items:stretch;}
+}
+</style>
+</head>
+<body>
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+
+<!-- HEADER -->
+<header>
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-mark"><span>A</span></div>
+    <span class="logo-text">Acad<em>ex</em></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#home" class="act">Home</a></li>
+    <li><a href="#students">Students</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+</header>
+
+<nav class="mob-menu" id="mobMenu">
+  <a href="#home">Home</a>
+  <a href="#students">Students</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<div class="hero" id="home">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Academic Year 2025–26</div>
+    <h1>The <span class="accent">Smarter</span> Way to Manage Students</h1>
+    <p class="hero-desc">Acadex brings elegance to academic administration — register, track, and manage student records with a portal that's as beautiful as it is functional.</p>
+    <div class="hero-actions">
+      <a href="#students" class="btn-primary">Register a Student &rarr;</a>
+      <a href="#home" class="btn-ghost">✦ Explore Features</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-decorative"></div>
+    <div class="hero-stat-card">
+      <div class="stat-row">
+        <div class="stat-item">
+          <div class="stat-num" id="heroCount">0</div>
+          <div class="stat-label">Students</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-num">8</div>
+          <div class="stat-label">Courses</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Records</div>
+        </div>
+      </div>
+      <div class="mini-badge">✦ Locally persisted data</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURE CARDS -->
+<section class="features">
+  <div class="sec-eyebrow"><span class="sec-tag">Why Acadex</span><div class="sec-rule"></div></div>
+  <div class="cards-row">
+    <article class="feat-card">
+      <div class="card-visual"><div class="bg-shape"></div><div class="big-icon">📊</div></div>
+      <div class="card-content">
+        <div class="card-kicker">Analytics</div>
+        <h3>Live Record Tracking</h3>
+        <p>Monitor every student entry in real time with instant search, dynamic table rendering, and live student count dashboards.</p>
+        <a href="#" class="card-link">Explore →</a>
+      </div>
+    </article>
+    <article class="feat-card">
+      <div class="card-visual"><div class="bg-shape"></div><div class="big-icon">🔐</div></div>
+      <div class="card-content">
+        <div class="card-kicker">Privacy First</div>
+        <h3>100% Local Storage</h3>
+        <p>Your data never leaves your browser. Built on the Web localStorage API — no servers, no uploads, no third-party risk.</p>
+        <a href="#" class="card-link">Learn More →</a>
+      </div>
+    </article>
+    <article class="feat-card">
+      <div class="card-visual"><div class="bg-shape"></div><div class="big-icon">📱</div></div>
+      <div class="card-content">
+        <div class="card-kicker">Responsive</div>
+        <h3>Any Screen, Anytime</h3>
+        <p>From widescreen desktops to compact phones — Acadex is designed to look stunning and work flawlessly on every device.</p>
+        <a href="#" class="card-link">See More →</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- FORM -->
+<section class="register" id="students">
+  <div class="sec-eyebrow"><span class="sec-tag">Registration</span><div class="sec-rule"></div></div>
+  <div class="form-shell">
+    <div class="form-header">
+      <div class="form-title-wrap">
+        <h3>Add New Student</h3>
+        <p>Complete all fields to enrol a student into the system.</p>
+      </div>
+      <span class="req-badge">✦ New Enrolment</span>
+    </div>
+    <div class="form-body">
+      <div class="form-grid">
+        <div class="fgroup">
+          <label>Full Name</label>
+          <input type="text" id="sName" placeholder="e.g. Arjun Mehta">
+          <span class="err-hint" id="eN">Please enter the student's name.</span>
+        </div>
+        <div class="fgroup">
+          <label>Email Address</label>
+          <input type="email" id="sEmail" placeholder="arjun@example.com">
+          <span class="err-hint" id="eE">Enter a valid email address.</span>
+        </div>
+        <div class="fgroup">
+          <label>Course</label>
+          <select id="sCourse">
+            <option value="">Select course…</option>
+            <option>Computer Science</option>
+            <option>Information Technology</option>
+            <option>Electronics &amp; Comm.</option>
+            <option>Mechanical Engineering</option>
+            <option>Civil Engineering</option>
+            <option>Business Administration</option>
+            <option>Data Science</option>
+            <option>Artificial Intelligence</option>
+          </select>
+          <span class="err-hint" id="eC">Please select a course.</span>
+        </div>
+        <div class="fgroup">
+          <label>Age</label>
+          <input type="number" id="sAge" placeholder="e.g. 21" min="10" max="99">
+          <span class="err-hint" id="eA">Enter a valid age (10–99).</span>
+        </div>
+      </div>
+      <div class="form-footer">
+        <button class="btn-primary" id="submitBtn">✦ Enrol Student</button>
+        <button class="btn-ghost" id="resetBtn" style="background:none;">Clear Form</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TABLE -->
+<section class="records">
+  <div class="sec-eyebrow"><span class="sec-tag">Student Records</span><div class="sec-rule"></div></div>
+  <div class="table-bar">
+    <div class="search-box">
+      <span class="search-ico">🔍</span>
+      <input type="text" id="searchQ" placeholder="Search by name, email or course…">
+    </div>
+    <div class="num-pill" id="pill">0 students</div>
+  </div>
+  <div class="tbl-shell">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Name</th><th>Email</th><th>Course</th><th>Age</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="empty">
+      <div class="empty-ico">🎓</div>
+      <h4>No students enrolled yet</h4>
+      <p>Use the form above to register your first student.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <div class="logo">
+        <div class="logo-mark"><span>A</span></div>
+        <span class="logo-text">Acad<em>ex</em></span>
+      </div>
+      <p>A refined student management portal crafted for modern academic institutions. Built with purpose, designed with elegance.</p>
+      <div class="foot-copy">© 2026 Acadex. All rights reserved.</div>
+    </div>
+    <div>
+      <h5>Navigation</h5>
+      <div class="foot-links">
+        <a href="#home">Home</a>
+        <a href="#students">Students</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+    <div>
+      <h5>Follow Us</h5>
+      <div class="socials">
+        <a href="#" class="soc-btn" title="Twitter">𝕏</a>
+        <a href="#" class="soc-btn" title="LinkedIn">in</a>
+        <a href="#" class="soc-btn" title="GitHub">⌥</a>
+        <a href="#" class="soc-btn" title="Instagram">◈</a>
+        <a href="#" class="soc-btn" title="YouTube">▷</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div id="toasts"></div>
+
+<!-- EDIT MODAL -->
+<div class="overlay" id="editOverlay">
+  <div class="modal">
+    <div class="modal-top">
+      <h3>Edit Student Record</h3>
+      <button class="modal-x" id="mClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-grid">
+        <div class="fgroup"><label>Full Name</label><input type="text" id="mName" placeholder="Name"></div>
+        <div class="fgroup"><label>Email Address</label><input type="email" id="mEmail" placeholder="Email"></div>
+        <div class="fgroup">
+          <label>Course</label>
+          <select id="mCourse">
+            <option value="">Select course…</option>
+            <option>Computer Science</option><option>Information Technology</option>
+            <option>Electronics &amp; Comm.</option><option>Mechanical Engineering</option>
+            <option>Civil Engineering</option><option>Business Administration</option>
+            <option>Data Science</option><option>Artificial Intelligence</option>
+          </select>
+        </div>
+        <div class="fgroup"><label>Age</label><input type="number" id="mAge" placeholder="Age" min="10" max="99"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" id="mSave">✦ Save Changes</button>
+        <button class="btn-ghost" id="mCancel" style="background:none;">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let students = JSON.parse(localStorage.getItem('acadex_students') || '[]');
+let editIdx = -1;
+let q = '';
+
+// ── THEME ──
+const themeBtn = document.getElementById('themeBtn');
+const html = document.documentElement;
+const saved = localStorage.getItem('acadex_theme') || 'dark';
+html.setAttribute('data-theme', saved);
+themeBtn.textContent = saved === 'light' ? '☀️' : '🌙';
+themeBtn.addEventListener('click', () => {
+  const cur = html.getAttribute('data-theme');
+  const nxt = cur === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', nxt);
+  themeBtn.textContent = nxt === 'light' ? '☀️' : '🌙';
+  localStorage.setItem('acadex_theme', nxt);
+});
+
+// ── NAV ──
+const hamburger = document.getElementById('hamburger');
+const mobMenu = document.getElementById('mobMenu');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mobMenu.classList.toggle('open');
+});
+mobMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  hamburger.classList.remove('open'); mobMenu.classList.remove('open');
+}));
+
+// ── TOAST ──
+function toast(msg, type='ok') {
+  const ic = {ok:'✅',er:'❌',inf:'ℹ️'};
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${ic[type]}</span> ${msg}`;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(() => { t.style.animation = 'toastOut .3s ease both'; setTimeout(()=>t.remove(),300); }, 3200);
+}
+
+// ── SAVE ──
+function save() { localStorage.setItem('acadex_students', JSON.stringify(students)); }
+
+// ── RENDER ──
+function render() {
+  const tbody = document.getElementById('tbody');
+  const empty = document.getElementById('empty');
+  const pill = document.getElementById('pill');
+  document.getElementById('heroCount').textContent = students.length;
+  pill.textContent = `${students.length} student${students.length !== 1 ? 's' : ''}`;
+
+  const filtered = students.filter(s => {
+    if (!q) return true;
+    const lq = q.toLowerCase();
+    return s.name.toLowerCase().includes(lq) || s.email.toLowerCase().includes(lq) || s.course.toLowerCase().includes(lq);
+  });
+
+  if (students.length === 0) { tbody.innerHTML = ''; empty.classList.add('show'); return; }
+  empty.classList.remove('show');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2.5rem;color:var(--muted);font-size:.9rem;">No results for "<em>${q}</em>"</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = '';
+  filtered.forEach((s, i) => {
+    const ri = students.indexOf(s);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="td-sno">${String(ri+1).padStart(2,'0')}</td>
+      <td class="td-name">${esc(s.name)}</td>
+      <td class="td-email">${esc(s.email)}</td>
+      <td><span class="course-chip">${esc(s.course)}</span></td>
+      <td class="td-age">${s.age}</td>
+      <td><div class="act-wrap">
+        <button class="tbtn tbtn-edit" onclick="openEdit(${ri})">✏ Edit</button>
+        <button class="tbtn tbtn-del" onclick="del(${ri})">✕ Remove</button>
+      </div></td>`;
+    tbody.appendChild(tr);
+  });
+}
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── VALIDATE ──
+function validate(name, email, course, age) {
+  let ok = true;
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const show = (id, inp, bad) => { document.getElementById(id).classList.toggle('show',bad); document.getElementById(inp)?.classList.toggle('err',bad); };
+  show('eN','sName',!name); if(!name) ok=false;
+  show('eE','sEmail',!emailRe.test(email)); if(!emailRe.test(email)) ok=false;
+  show('eC','sCourse',!course); if(!course) ok=false;
+  show('eA','sAge',!age||age<10||age>99); if(!age||age<10||age>99) ok=false;
+  return ok;
+}
+
+// ── SUBMIT ──
+document.getElementById('submitBtn').addEventListener('click', () => {
+  const name = document.getElementById('sName').value.trim();
+  const email = document.getElementById('sEmail').value.trim();
+  const course = document.getElementById('sCourse').value;
+  const age = parseInt(document.getElementById('sAge').value);
+  if (!validate(name,email,course,age)) { toast('Please correct the highlighted fields.','er'); return; }
+  students.push({name,email,course,age});
+  save(); render();
+  ['sName','sEmail','sAge'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('sCourse').value='';
+  toast(`${name} enrolled successfully!`,'ok');
+  setTimeout(()=>document.getElementById('records')?.scrollIntoView({behavior:'smooth'}),200);
+  document.querySelector('.records').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  ['sName','sEmail','sAge'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('sCourse').value='';
+  ['eN','eE','eC','eA'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  toast('Form cleared.','inf');
+});
+
+// ── DELETE ──
+function del(i) {
+  if (!confirm(`Remove "${students[i].name}" permanently?`)) return;
+  const n = students[i].name;
+  students.splice(i,1); save(); render();
+  toast(`${n} removed.`,'inf');
+}
+
+// ── EDIT ──
+function openEdit(i) {
+  editIdx = i;
+  const s = students[i];
+  document.getElementById('mName').value = s.name;
+  document.getElementById('mEmail').value = s.email;
+  document.getElementById('mCourse').value = s.course;
+  document.getElementById('mAge').value = s.age;
+  document.getElementById('editOverlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('editOverlay').classList.remove('open'); editIdx=-1;
+}
+document.getElementById('mClose').addEventListener('click', closeModal);
+document.getElementById('mCancel').addEventListener('click', closeModal);
+document.getElementById('editOverlay').addEventListener('click', e => { if(e.target===document.getElementById('editOverlay')) closeModal(); });
+document.getElementById('mSave').addEventListener('click', () => {
+  if (editIdx<0) return;
+  const name = document.getElementById('mName').value.trim();
+  const email = document.getElementById('mEmail').value.trim();
+  const course = document.getElementById('mCourse').value;
+  const age = parseInt(document.getElementById('mAge').value);
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!name||!emailRe.test(email)||!course||!age||age<10||age>99) { toast('Please fill all fields correctly.','er'); return; }
+  students[editIdx] = {name,email,course,age};
+  save(); render(); closeModal();
+  toast(`${name}'s record updated!`,'ok');
+});
+
+// ── SEARCH ──
+document.getElementById('searchQ').addEventListener('input', e => { q = e.target.value; render(); });
+
+// ── INIT ──
+render();
+</script>
+</body>
+</html>
